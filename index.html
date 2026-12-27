@@ -54,6 +54,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjus
 #btns{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:var(--b) var(--b);gap:10px;opacity:.72}
 #btns button{width:var(--b);height:var(--b);padding:0;border:3px solid #000;border-radius:0;font:14px/1 Galmuri11,sans-serif;color:#fff;background:#8a1610;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
 #btns [data-a=jump]{background:#2f6fb0}#btns [data-a=throw]{background:#3f7d2f}#btns [data-a=sp]{background:#4a3a34;color:#b9a797;grid-column:span 2;width:100%;height:calc(var(--b)*.62)}#btns [data-a=ring]{background:#c8641a}
+#btns [data-a=ring].wait{background:#4a3a34;color:#b9a797}
 #btns button.on{box-shadow:inset 0 5px 0 rgba(0,0,0,.35);filter:brightness(1.35)}
 #btns [data-a=sp].full{background:#ff5a1a;color:#fff;box-shadow:0 0 0 3px #ffd23f,inset 0 -5px 0 rgba(0,0,0,.25)}
 .touch.canfull #full{display:block;position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));padding:8px;border:2px solid #000;background:#f3e2bf;color:#3a2412;font:12px/1 Galmuri11,sans-serif;opacity:.7}
@@ -376,7 +377,7 @@ pad.addEventListener("pointerdown", e => { e.preventDefault(); if (padId !== nul
 pad.addEventListener("pointermove", e => { if (e.pointerId === padId) padMove(e); });
 for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(t, e => { if (e.pointerId === padId) padEnd(); });
 addEventListener("blur", padEnd); document.addEventListener("visibilitychange", () => { if (document.hidden) padEnd(); });
-const spBtn = document.querySelector("#btns [data-a=sp]");
+const spBtn = document.querySelector("#btns [data-a=sp]"), ringBtn = document.querySelector("#btns [data-a=ring]");
 for (const b of document.querySelectorAll("#btns button")) {
   const id = "btn-" + b.dataset.a;
   b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} press(b.dataset.a, id); b.classList.add("on"); });
@@ -742,11 +743,11 @@ const gainSP = n => {
   if (before < 100 && st.sp >= 100) { say(OK("SP 가득! S 키로 불닭각성!", "SP 가득! 각성 버튼을 눌러!"), 2.4); sfx(600, 1200, .25); }
 };
 // 원형 공격 (A): 몸에서 퍼지는 불꽃 고리. 던지기와 같은 데미지, 0.9초마다
-const RING = {r: 36, t: .3, cd: .9};
+const RING = {r: 36, t: .3, cd: 5}; // cd: 쿨타임(초)
 const ringR = () => 8 + (RING.r - 8) * Math.min(1, st.ring.t / RING.t);
 const updateRing = dt => {
   const h = st.hero, B = st.boss, D = st.L.boss;
-  if (st.ringCd > 0) st.ringCd -= dt;
+  if (st.ringCd > 0) { st.ringCd -= dt; if (st.ringCd <= 0) sfx(700, 1000, .08, "square", .03); } // 다시 쓸 수 있으면 삑
   if (take("ring") && !(st.ringCd > 0) && h.hp > 0) { st.ring = {t: 0, boss: false}; st.ringCd = RING.cd; sfx(260, 900, .22, "triangle", .1); sfx(500, 180, .2, "square", .04); }
   if (!st.ring) return;
   st.ring.t += dt;
@@ -1733,6 +1734,7 @@ const drawStage = () => {
 const drawStageText = () => {
   text(`${st.hero.hp}`, 142, 6, "#fff");
   text(st.sp >= 100 ? OK("SP MAX (S)", "SP MAX") : "SP", 142, 26, st.sp >= 100 ? "#ffd23f" : "#ff9a3a");
+  if (!touch) text(st.ringCd > 0 ? `원형(A) ${Math.ceil(st.ringCd)}초` : "원형(A) 준비!", 26, 44, st.ringCd > 0 ? "#f4f0e8" : "#ffd23f"); // 모바일은 버튼에 표시
   Object.entries(st.need).forEach(([k, n], i) => text(`${count(k)}/${n}`, 424 + i * 56, 8, count(k) >= n ? "#8ee05a" : "#fff"));
   if (st.L.vertical && !st.lock) text(`고도 ${(Math.max(0, st.L.H - 38 - st.hero.y) * .07).toFixed(1)}km`, 476, 236, "#8ef0ff", "right");
   if (!["off", "gone", "down"].includes(st.boss.mode)) { const k = st.boss.fly ? "awakened" : st.L.boss.img; tag(k, 256, 18, "", 12); }
@@ -1813,6 +1815,8 @@ const frame = dt => {
   sceneT += dt;
   root.classList.toggle("playing", scene === "play");
   spBtn.classList.toggle("full", scene === "play" && st.sp >= 100);
+  const wait = scene === "play" && st.ringCd > 0 ? Math.ceil(st.ringCd) : 0, label = wait ? wait + "초" : "원형";
+  if (ringBtn.textContent !== label) { ringBtn.textContent = label; ringBtn.classList.toggle("wait", !!wait); }
   g.setTransform(S, 0, 0, S, 0, 0);
   g.fillStyle = "#000"; g.fillRect(0, 0, VW, VH);
   if (scene === "play") { updateStage(dt); drawStage(); }
