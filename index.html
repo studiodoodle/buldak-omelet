@@ -515,6 +515,7 @@ const STAGES = {
 };
 const MAX_STAGE = 5;
 let stageNo = 1;
+const DEV = ["localhost", "127.0.0.1"].includes(location.hostname) && !location.search.includes("play"); // 개발용 PC에서만 장면 선택 (?play를 붙이면 공개판과 똑같이 동작)
 
 let st = {}; // 현재 스테이지 상태
 const newStage = () => {
@@ -1748,14 +1749,14 @@ const frame = dt => {
     }
   } else if (scene === "card") {
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 512, 288);
-    const C = STAGES[stageNo], unlocked = MAX_STAGE; // 모든 장면을 바로 고를 수 있음
-    if (take("left") && stageNo > 1) { stageNo--; SND.ok(); }
-    if (take("right") && stageNo < unlocked) { stageNo++; SND.ok(); }
+    const C = STAGES[stageNo], goL = take("left"), goR = take("right"); // 공개판은 장면 1부터 순서대로만
+    if (DEV && goL && stageNo > 1) { stageNo--; SND.ok(); }
+    if (DEV && goR && stageNo < MAX_STAGE) { stageNo++; SND.ok(); }
     text(`장면 ${stageNo}`, 256, 70, "#d7261e", "center", 24);
     text(C.name, 256, 104, "#ffd23f", "center", 24);
     lines(C.card, 256, 152, "#f4f0e8", "center", 20);
-    if (unlocked > 1) text(`${stageNo > 1 ? "◀ " : "   "}장면 선택${stageNo < unlocked ? " ▶" : "   "}`, 256, 214, "#a8917a", "center");
-    if (Math.floor(sceneT * 2) % 2 === 0) text(OK("ENTER", "가운데를 터치해 시작"), 256, 240, "#a8917a", "center");
+    if (DEV) text(`${stageNo > 1 ? "◀ " : "   "}장면 선택${stageNo < MAX_STAGE ? " ▶" : "   "}`, 256, 214, "#a8917a", "center");
+    if (Math.floor(sceneT * 2) % 2 === 0) text(OK("ENTER", DEV ? "가운데를 터치해 시작" : "터치해 시작"), 256, 240, "#a8917a", "center");
     if (sceneT > .3 && confirm()) { newStage(); go("play"); }
   } else if (scene === "play") {
     drawStageText();
@@ -1793,9 +1794,9 @@ const loop = t => {
 
 cv.addEventListener("pointerdown", e => {
   cv.focus();
-  if (e.pointerType === "touch" && scene !== "boot" && scene !== "play") { // 터치: 화면을 누르면 확인, 장면 선택은 왼쪽·오른쪽 가장자리
+  if (e.pointerType === "touch" && scene !== "boot" && scene !== "play") { // 터치: 화면을 누르면 확인, 장면 선택(개발용)은 왼쪽·오른쪽 가장자리
     const b = cv.getBoundingClientRect(), k = (e.clientX - b.left) / b.width;
-    const many = scene === "card";
+    const many = DEV && scene === "card";
     hit[many && k < .3 ? "left" : many && k > .7 ? "right" : "ok"] = true;
   }
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} }
@@ -1831,7 +1832,7 @@ Promise.all([
 });
 requestAnimationFrame(loop);
 cv.focus();
-window.__game = {TRACKS, playStep, bgm, musicTick, get st() { return st; }, get scene() { return scene; }, go, step: (n = 1) => { for (let i = 0; i < n; i++) frame(1 / 60); }}; // 테스트용 상태 확인
+if (DEV || location.search.includes("play") && location.hostname === "localhost") window.__game = {TRACKS, playStep, bgm, musicTick, get st() { return st; }, get scene() { return scene; }, go, step: (n = 1) => { for (let i = 0; i < n; i++) frame(1 / 60); }}; // 테스트용 상태 확인
 }
 </script>
 </body>
