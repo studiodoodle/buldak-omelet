@@ -459,7 +459,7 @@ const RECIPE = [
 // ───────── 스테이지 데이터 ─────────
 const GY = 120; // 땅 높이 (가로 스테이지)
 const HERO_MAX = 100;
-const DMG = {walker: 10, flyer: 10, boss: 15, wave: 12, proj: 10, pit: 20, steam: 12, fire: 12, beam: 15, sword: 12, head: 12, geyser: 12, meteor: 11, laser: 14, drip: 12, swing: 14, breath: 12};
+const DMG = {walker: 10, flyer: 10, boss: 15, wave: 12, proj: 10, pit: 20, steam: 12, fire: 12, beam: 15, sword: 12, head: 12, geyser: 12, meteor: 11, bolt: 10, laser: 14, drip: 12, swing: 14, breath: 12};
 const NAME = {egg: "계란", sausage: "소시지", mozz: "피자치즈", cheddar: "체다치즈", sauce: "불닭 소스", noodle: "전설의 면발", omelet: "불닭 오믈렛"};
 // 세로 상승 스테이지(장면 5) 발판: 지상 구간은 촘촘히, 무중력 구간은 넓게
 const V_PLANKS = (() => {
@@ -531,9 +531,9 @@ const STAGES = {
     need: {},
     walkers: [["warrior",190,60,365],["warrior",450,425,490],["warrior",620,560,810],["warrior",860,842,890],["warrior",1000,960,1180],["warrior",1420,1350,1520]],
     flyers: [[450,76,380,520],[860,70,780,930],[1250,74,1180,1320]], fly: "wisp",
-    boss: {img: "demon", name: "불닭대마왕", hp: 22, mouth: [.09, .35], proj: "fire", drop: "noodle", fly: ["swoop", "breath", "inferno", "proj", "swoop", "breath"], // 체력 절반에서 각성: 불날개로 비행
+    boss: {img: "demon", name: "불닭대마왕", hp: 22, mouth: [.09, .35], proj: "fire", drop: "noodle", fly: ["swoop", "bolt", "inferno", "breath", "swoop", "proj"], // 체력 절반에서 각성: 불날개로 비행
            enter: "불닭대마왕이 왕좌에서 일어섰다!", down: "크아악…! 불닭대마왕이 쓰러졌다! 전설의 면발을 줍자!",
-           pick: (n, dist) => dist < 66 && n % 2 ? "swing" : ["breath", "proj", "leap", "breath", "rain", "lunge"][n % 6]},
+           pick: (n, dist) => dist < 66 && n % 2 ? "swing" : ["breath", "proj", "bolt", "lunge", "leap", "rain"][n % 6]},
     start: "불닭대마왕의 궁전에 잠입했다! 왕좌의 방으로!", open: "",
     card: ["불닭 전사와 불 뿜는 기둥을 뚫고", "최종보스 불닭대마왕을 무찌르고", "전설의 면발을 되찾자!"]
   },
@@ -573,7 +573,7 @@ const newStage = () => {
     flyers: (L.flyers || []).map(([x, y, a, b]) => ({x, y, y0: y, a, b, dir: -1, alive: true, t: Math.random() * 6})).concat((L.flocks || []).flatMap(([x, y, a, b], n) =>
       [[0, 0], [-13, 7], [13, 7], [-26, 14], [26, 14]].map(([ox, oy], i) => ({x: x + ox, y: y + oy, y0: y + oy, hx: x + ox, a: a + ox, b: b + ox, dir: -1, alive: true, t: i * .35, flock: n})))),
     drips: (L.drips || []).map(([x, d]) => ({x, d, land: Math.min(GY, ...solids.filter(q => x > q.x - 2 && x < q.x + q.w + 2).map(q => q.y))})),
-    diveCd: 1, geysers: [], meteors: [], flash: 0, dark: 0, head: null, headCd: 2.5,
+    diveCd: 1, geysers: [], meteors: [], bolts: [], flash: 0, dark: 0, head: null, headCd: 2.5,
     boss: {mode: "off", t: 0, x: 0, y: 0, vx: 0, vy: 0, dir: -1, hp: L.boss.hp, hitCd: 0, n: 0, rage: false},
     projs: [], waves: [], shots: [], parts: [], floats: [], wall: null
   };
@@ -899,7 +899,7 @@ const updateBoss = (dt, swing) => {
   } else if (B.mode === "idle" && B.fly) { // 비행: 좌우로 떠다니며 노림
     face(); const k = Math.min(1, dt * 2.6);
     B.x += (ARENA + (VW - bw) / 2 + Math.sin(st.t * 1.2) * 72 - B.x) * k; B.y += (14 + Math.sin(st.t * 3) * 4 - B.y) * k;
-    if (B.t <= 0) { B.n++; const m = D.fly[B.n % D.fly.length]; B.mode = m + "Wind"; B.t = {swoop: .8, breath: .75, proj: .4, inferno: 1.5}[m]; if (m === "inferno") { say("필살! 핵불닭 메테오!", 1.8); sfx(80, 900, 1.4, "sawtooth", .08); SND.boom(); } B.tx = h.x + 4 - bw / 2; }
+    if (B.t <= 0) { B.n++; const m = D.fly[B.n % D.fly.length]; B.mode = m + "Wind"; B.t = {swoop: .8, breath: .75, proj: .4, inferno: 1.5, bolt: .7}[m]; if (m === "inferno") { say("필살! 핵불닭 메테오!", 1.8); sfx(80, 900, 1.4, "sawtooth", .08); SND.boom(); } B.tx = h.x + 4 - bw / 2; }
   } else if (B.mode === "infernoWind" || B.mode === "inferno") { // 필살기: 마법진을 펼치고 불타는 고추 운석을 떨어뜨림
     B.x += (ARENA + (VW - bw) / 2 - B.x) * Math.min(1, dt * 4); B.y += (10 + Math.sin(st.t * 4) * 3 - B.y) * Math.min(1, dt * 4); face();
     if (B.mode === "infernoWind") {
@@ -929,7 +929,7 @@ const updateBoss = (dt, swing) => {
     B.walk = dist > 46; if (B.walk) B.x += B.dir * (B.rage ? 26 : 17) * dt; // 어슬렁어슬렁 다가오기
     if (B.t <= 0) {
       B.n++; const m = D.pick(B.n, dist);
-      B.mode = m + "Wind"; B.t = {peck: .4, proj: .35, leap: .45, lunge: .6, rain: .6, swing: .6, breath: .75, laser: .85, swoop: .9, erupt: .7}[m] * sp;
+      B.mode = m + "Wind"; B.t = {peck: .4, proj: .35, leap: .45, lunge: .6, rain: .6, swing: .6, breath: .75, laser: .85, swoop: .9, erupt: .7, bolt: .7}[m] * sp;
     }
   } else if (B.mode === "peckWind") {
     face(); if (B.t <= 0) { B.mode = "peck"; B.t = .35; B.vx = B.dir * 170; }
@@ -947,6 +947,17 @@ const updateBoss = (dt, swing) => {
   } else if (B.mode === "laser") {
     if (rayHits(golemEye(), B.ray, h)) hurt(B.x + bw / 2, DMG.laser);
     if (B.t <= 0) { B.ray = null; B.mode = "stun"; B.t = 1 * sp; st.floats.push({x: B.x + bw / 2, y: B.y - 6, t: .9, s: "빈틈!", col: "#ff9a3a"}); }
+  } else if (B.mode === "boltWind") { // 불닭 번개: 하늘로 불꽃을 모았다가 줄지어 내리꽂음
+    face(); st.parts.push({x: B.x + bw / 2 + (Math.random() - .5) * 30, y: B.y + 6, vx: (Math.random() - .5) * 20, vy: -130, life: .4, col: Math.random() < .5 ? "#ffd23f" : "#ff3b1a"});
+    if (B.t <= 0) {
+      B.mode = "bolt"; B.t = B.rage ? 2.3 : 1.4; sfx(900, 200, .3, "square", .05); st.floats.push({x: B.x + bw / 2, y: Math.max(30, B.y - 6), t: 1, s: "불닭 번개!", col: "#ffd23f"});
+      for (let w = 0; w < (B.rage ? 2 : 1); w++) for (let i = -5; i <= 5; i++) { // 첫 줄은 요리사 자리부터 50칸 간격, 둘째 줄은 그 사이
+        const x = h.x + h.w / 2 + i * 50 + w * 25; if (x > ARENA + 6 && x < ARENA + VW - 6) st.bolts.push({x, t: -.95 - w * .9, n: Math.random() * 9});
+      }
+    }
+  } else if (B.mode === "bolt") {
+    if (B.fly) B.y += (14 + Math.sin(st.t * 3) * 4 - B.y) * Math.min(1, dt * 3);
+    if (B.t <= 0) { B.mode = "stun"; B.t = 1.1 * sp; st.floats.push({x: B.x + bw / 2, y: B.y - 6, t: .9, s: "빈틈!", col: "#ff9a3a"}); }
   } else if (B.mode === "eruptWind") { // 땅 내리치기: 바닥이 갈라지고 고추용암 기둥이 솟음
     face();
     if (B.t <= 0) {
@@ -1214,7 +1225,7 @@ const updateStage = dt => {
   }
   st.geysers = st.geysers.filter(q => q.t < .75);
   // 핵불닭 메테오: 1초 전부터 떨어질 자리를 표시하고 폭발
-  const dk = ["infernoWind", "inferno"].includes(st.boss.mode) || st.meteors.length ? 1 : 0;
+  const dk = ["infernoWind", "inferno"].includes(st.boss.mode) || st.meteors.length ? 1 : st.bolts.length ? .5 : 0;
   st.dark += (dk - st.dark) * Math.min(1, dt * 5); if (st.flash > 0) st.flash -= dt;
   for (const q of st.meteors) {
     const was = q.t; q.t += dt;
@@ -1222,6 +1233,14 @@ const updateStage = dt => {
     if (q.t >= 0 && q.t < .22 && !bossDone() && overlap(h, {x: q.x - 12, y: GY - 22, w: 24, h: 22})) hurt(q.x, DMG.meteor);
   }
   st.meteors = st.meteors.filter(q => q.t < .5);
+  let struck = false;
+  for (const q of st.bolts) {
+    const was = q.t; q.t += dt;
+    if (was < 0 && q.t >= 0) { struck = true; burst(q.x, GY - 3, "#ffd23f", 6); burst(q.x, GY - 3, "#ff3b1a", 5); }
+    if (q.t >= 0 && q.t < .2 && !bossDone() && overlap(h, {x: q.x - 7, y: 0, w: 14, h: GY})) hurt(q.x, DMG.bolt);
+  }
+  if (struck) { SND.boom(); sfx(1400, 90, .28, "sawtooth", .08); st.shake = Math.max(st.shake, .3); st.flash = Math.max(st.flash, .1); }
+  st.bolts = st.bolts.filter(q => q.t < .34);
   if (L.heads) updateHeads(dt);
   // 천장에서 떨어지는 용암
   for (const d of st.drips) {
@@ -1414,7 +1433,7 @@ const bossPose = B => {
   if (m === "enter" || (m === "idle" && B.walk)) return step;
   if (["peckWind", "swingWind", "lungeWind", "leapWind", "eruptWind"].includes(m)) return 2;
   if (["peck", "swing", "lunge", "erupt"].includes(m)) return 3;
-  if (["projWind", "proj", "rainWind", "breathWind", "breath", "laserWind", "laser"].includes(m)) return 4;
+  if (["projWind", "proj", "rainWind", "breathWind", "breath", "laserWind", "laser", "boltWind", "bolt"].includes(m)) return 4;
   return m === "leap" ? 5 : m === "stun" || m === "down" ? 6 : 0;
 };
 const drawInferno = () => { // 어두워진 하늘과 회전하는 불닭 마법진
@@ -1428,6 +1447,30 @@ const drawInferno = () => { // 어두워진 하늘과 회전하는 불닭 마법
     const a = j / 6 * 6.283 + st.t * .8, b = a + 2.094;
     for (let i = 0; i <= 22 * k; i++) { const q = i / 22; g.fillStyle = "#ff7a1a"; g.fillRect(Math.round(cx + (Math.cos(a) * (1 - q) + Math.cos(b) * q) * 48), Math.round(cy + (Math.sin(a) * (1 - q) + Math.sin(b) * q) * 48), 1, 1); }
     drawChili(cx + Math.cos(a) * 58 * k, cy + Math.sin(a) * 58 * k, Math.floor(st.t * 6) + j);
+  }
+};
+const drawBolts = () => {
+  for (const q of st.bolts) {
+    const x = Math.round(q.x - st.cam), hot = Math.floor(st.t * 18) % 2;
+    if (q.t < 0) { // 예고: 붉은 먹구름, 점선, 바닥 표시
+      if (q.t < -.95) continue;
+      const k = 1 + q.t / .95, w = 4 + Math.round(5 * k);
+      g.fillStyle = "#3a0a10"; g.fillRect(x - 12, 0, 24, 5); g.fillStyle = "#7a0c14"; g.fillRect(x - 9, 4, 18, 4); g.fillStyle = hot ? "#ffd23f" : "#ff5a1a"; g.fillRect(x - 2, 7, 4, 2);
+      for (let y = 12 + Math.floor(st.t * 40) % 8; y < GY - 4; y += 8) g.fillRect(x, y, 1, 3);
+      g.fillRect(x - w, GY - 2, w * 2, 2);
+      continue;
+    }
+    const seed = q.n + Math.floor(q.t / .06) * 3.7, pts = []; // 번쩍일 때마다 모양이 바뀌는 지그재그
+    for (let y = 0, i = 0; y <= GY; y += 10, i++) pts.push([x + (y >= GY - 5 ? 0 : Math.round(Math.sin(i * 2.4 + seed) * 7)), y]);
+    g.globalAlpha = q.t < .2 ? 1 : (.34 - q.t) / .14;
+    for (const [z, col] of [[11, "#7a0c14"], [8, "#e0201a"], [5, "#ff9a1a"], [2, "#fff6c8"]]) {
+      g.fillStyle = col;
+      for (let i = 1; i < pts.length; i++) for (let j = 0; j < 10; j += 2) { const a = pts[i - 1], b = pts[i]; g.fillRect(Math.round(a[0] + (b[0] - a[0]) * j / 10 - z / 2), a[1] + j, z, 2); }
+      if (z < 11) for (const i of [3, 7]) for (let j = 0; j < 14; j += 2) g.fillRect(Math.round(pts[i][0] + (i === 3 ? 1 : -1) * j - z / 4), pts[i][1] + Math.round(j * .8), Math.max(1, z / 2), 2); // 곁가지
+      g.fillRect(x - z - 3, GY - z / 2, z * 2 + 6, z / 2);
+    }
+    drawChili(x - 11, GY - 8 - q.t * 40, Math.floor(st.t * 14)); drawChili(x + 11, GY - 8 - q.t * 40, Math.floor(st.t * 14) + 2);
+    g.globalAlpha = 1;
   }
 };
 const drawMeteors = () => {
@@ -1491,7 +1534,7 @@ const drawBoss = () => {
   if (B.mode === "down") g.rotate(B.t > 0 ? -.2 : 0);
   const air = IMG[D.img + "_f"];
   if (B.fly && air && !["stun", "down"].includes(B.mode)) { // 비행 그림 4칸: 0 날개 위, 1 날개 아래, 2 급강하, 3 불 뿜기
-    const f = B.mode === "swoop" ? 2 : ["breathWind", "breath", "projWind", "proj", "inferno"].includes(B.mode) ? 3 : B.mode === "infernoWind" ? 0 : Math.floor(st.t * 5) % 2, w = air.width / 4, hh = air.height;
+    const f = B.mode === "swoop" ? 2 : ["breathWind", "breath", "projWind", "proj", "inferno", "bolt"].includes(B.mode) ? 3 : ["infernoWind", "boltWind"].includes(B.mode) ? 0 : Math.floor(st.t * 5) % 2, w = air.width / 4, hh = air.height;
     if (B.mode === "swoop") for (let i = 3; i > 0; i--) { // 잔상
       const k = Math.max(0, 1 - B.t - i * .06), ax = B.x0 + (B.tx - B.x0) * 2 * k, ay = B.y0 + (GY - ih - B.y0) * Math.sin(Math.PI * k);
       g.globalAlpha = .34 - i * .08; g.drawImage(air, f * w, 0, w, hh, -w / 4 + (ax - B.x) * (B.dir > 0 ? -1 : 1), -hh / 2 + ay - B.y, w / 2, hh / 2); g.globalAlpha = 1;
@@ -1639,7 +1682,7 @@ const drawStage = () => {
     g.fillStyle = "#ffb03a"; g.fillRect(x, GY - 6, 8, 6);
     g.fillStyle = "#fff4c0"; g.fillRect(x + (w.dir > 0 ? 5 : 1), GY - 5, 2, 4);
   }
-  drawMeteors();
+  drawMeteors(); drawBolts();
   for (const p of st.parts) { g.fillStyle = p.col; g.fillRect(Math.round(p.x - st.cam), Math.round(p.y), 2, 2); }
   if (st.flash > 0) { g.globalAlpha = Math.min(1, st.flash * 3); g.fillStyle = "#ffe08c"; g.fillRect(-4, 0, VW + 8, VH); g.globalAlpha = 1; }
   g.restore();
@@ -1814,11 +1857,12 @@ const frame = dt => {
     if (om) ctx.drawImage(om, 256 - om.width * 2, 40 + Math.round(Math.sin(sceneT * 2) * 3), om.width * 4, om.height * 4);
     const ENDING = ["전설의 불닭 오믈렛, 마침내 완성!", "", "계란과 소시지, 두 가지 치즈,", "불닭 소스와 전설의 면발을 감싸 말아", "장인의 무쇠 프라이팬 위에서 다시 태어났다.", "",
       "한 입이면 백 년 묵은 허기도 사라진다는 그 맛.", "마을에는 다시 고소하고 매운 냄새가 퍼졌다.", "", "- THE END -", "", "전설의 불닭 오믈렛 대작전", "플레이해 주셔서 고마워요!"];
-    const y0 = 300 - sceneT * 22;
+    const END_T = (100 + (ENDING.length - 1) * 22) / 22, over = sceneT > END_T + 1.5; // 마지막 줄이 자리 잡을 때까지 건너뛸 수 없음
+    const y0 = 300 - Math.min(sceneT, END_T) * 22, okEnd = confirm();
     ENDING.forEach((l, i) => { const y = y0 + i * 22; if (y > 136 && y < 288) text(l, 256, y, i === 0 || l.startsWith("-") ? "#ffd23f" : "#f4f0e8", "center"); });
     ctx.fillStyle = "#08060e"; ctx.fillRect(0, 128, 512, 8);
-    if (sceneT > 3 && Math.floor(sceneT * 2) % 2 === 0) text(OK("ENTER", "터치") + ": 타이틀로", 500, 270, "#a8917a", "right");
-    if (sceneT > 3 && confirm()) go("title");
+    if (over && Math.floor(sceneT * 2) % 2 === 0) text(OK("ENTER", "터치") + ": 타이틀로", 500, 270, "#a8917a", "right");
+    if (over && okEnd) go("title");
   }
   if (scene === "play" && take("ok")) {} // Enter는 플레이 중 무시
 };
