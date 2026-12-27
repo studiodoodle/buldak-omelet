@@ -30,7 +30,9 @@ canvas:focus-visible{box-shadow:0 0 0 4px #ffc93c}
 p{margin:0;text-align:center;color:#a8917a;letter-spacing:0}
 kbd{font:12px Galmuri11,sans-serif;background:#f3e2bf;color:#3a2412;border:2px solid #000;padding:0 4px}
 /* 모바일: 가로 화면은 게임 위에 반투명 버튼, 세로 화면은 게임 아래에 큰 버튼 */
-html,body{overscroll-behavior:none}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%} /* 가로로 돌려도 글자가 저절로 커지지 않게 */
+.touch,.touch *{touch-action:none}
+#snd,#full,#how button{touch-action:manipulation!important}
 #touch,#full,.turn{display:none}
 #snd{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));padding:8px;border:2px solid #000;background:#f3e2bf;color:#3a2412;font:12px/1 Galmuri11,sans-serif;opacity:.7;cursor:pointer}
 #snd:focus-visible{outline:2px solid #ffc93c}
@@ -38,13 +40,13 @@ html,body{overscroll-behavior:none}
 .touch canvas{border:0;box-shadow:none;touch-action:none}
 .touch .legend{display:none}
 .touch.playing #touch{display:block}
-#touch{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);pointer-events:none;--b:clamp(56px,17vh,76px);--p:clamp(124px,40vh,168px)}
+#touch{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);pointer-events:none;--b:clamp(50px,calc(var(--vh,100vh)*.18),76px);--p:clamp(118px,calc(var(--vh,100vh)*.42),168px)}
 #touch>*{pointer-events:auto;touch-action:none}
-#pad{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:var(--p);height:var(--p);opacity:.62}
+#pad{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:var(--p);height:var(--p);opacity:.62}
 #pad i{position:absolute;width:34%;height:34%;background:#f3e2bf;border:3px solid #000;color:#3a2412;font:normal 18px/1 Galmuri11,sans-serif;display:grid;place-items:center;pointer-events:none}
 #pad .u{left:33%;top:0}#pad .d{left:33%;bottom:0}#pad .l{left:0;top:33%}#pad .r{right:0;top:33%}
 #pad i.on{background:#ffd23f}
-#btns{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:var(--b) var(--b);gap:10px;opacity:.72}
+#btns{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:var(--b) var(--b);gap:10px;opacity:.72}
 #btns button{width:var(--b);height:var(--b);padding:0;border:3px solid #000;border-radius:0;font:14px/1 Galmuri11,sans-serif;color:#fff;background:#8a1610;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
 #btns [data-a=jump]{background:#2f6fb0}#btns [data-a=throw]{background:#3f7d2f}#btns [data-a=sp]{background:#4a3a34;color:#b9a797;grid-column:span 2;width:100%;height:calc(var(--b)*.62)}#btns [data-a=ring]{background:#c8641a}
 #btns button.on{box-shadow:inset 0 5px 0 rgba(0,0,0,.35);filter:brightness(1.35)}
@@ -59,7 +61,7 @@ html,body{overscroll-behavior:none}
   .touch body{align-content:start;padding-top:max(44px,env(safe-area-inset-top))}
   .touch .turn{display:block;padding:10px}
   .touch #touch{--b:clamp(68px,21vw,96px);--p:clamp(140px,43vw,200px)}
-  .touch #pad,.touch #btns{opacity:1;bottom:max(9vh,env(safe-area-inset-bottom))}
+  .touch #pad,.touch #btns{opacity:1;bottom:max(calc(var(--vh,100vh)*.09),env(safe-area-inset-bottom))}
 }
 @media (orientation:landscape){.touch.playing #snd,.touch.playing #full{top:56px;opacity:.7}} /* 가로 화면: 체력바와 재료 칸을 가리지 않게 */
 </style>
@@ -364,6 +366,16 @@ for (const b of document.querySelectorAll("#btns button")) {
 }
 document.addEventListener("contextmenu", e => { if (touch) e.preventDefault(); });
 document.addEventListener("touchmove", e => { if (e.cancelable) e.preventDefault(); }, {passive: false});
+// 확대 막기: 아이폰은 user-scalable=no를 무시하고 빠른 두 번 누르기와 두 손가락 누르기를 확대로 처리함
+for (const el of [pad, document.getElementById("btns")]) for (const t of ["touchstart", "touchend"]) el.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, {passive: false});
+for (const t of ["gesturestart", "gesturechange", "gestureend", "dblclick"]) document.addEventListener(t, e => e.preventDefault(), {passive: false});
+let tapAt = 0;
+document.addEventListener("touchstart", e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, {passive: false});
+document.addEventListener("touchend", e => { const now = performance.now(); if (now - tapAt < 350 && e.cancelable && !e.target.closest("button")) e.preventDefault(); tapAt = now; }, {passive: false});
+const vpMeta = document.querySelector("meta[name=viewport]"), vpText = vpMeta.content;
+if (window.visualViewport) visualViewport.addEventListener("resize", () => { // 그래도 확대됐으면 원래 크기로 되돌림
+  if (touch && visualViewport.scale > 1.01) { vpMeta.content = vpText + ",minimum-scale=1"; setTimeout(() => { vpMeta.content = vpText; }, 60); }
+});
 addEventListener("pointerdown", e => { if (e.pointerType === "touch" && !touch) { touch = true; fit(); } }, true);
 const fullBtn = document.getElementById("full"); // 전체화면 + 가로 고정 (지원하는 기기만)
 // 카카오톡 안에서는 기본 브라우저로 열고, 아이폰은 전체화면 기능이 없어 홈 화면 추가를 안내
