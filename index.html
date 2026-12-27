@@ -12,7 +12,7 @@
 <link rel="icon" href="img/icon192.png">
 <meta name="theme-color" content="#120a08">
 <title>전설의 불닭 오믈렛 대작전</title>
-<meta name="claude:search" content="레트로 16비트 픽셀 횡스크롤 액션 게임 '전설의 불닭 오믈렛 대작전'. 하얀 두건을 쓴 장인 셰프가 프라이팬을 들고 모험을 떠나, 농장에서 계란과 소시지를 모으고 맵 끝을 막아선 거대 암탉 보스를 프라이팬으로 물리친다. 화살표로 이동, Ctrl로 공격, Shift로 음식 던지기, Space로 점프하며 HP 바를 지키고, 장면을 깰 때마다 레시피 카드에 도장이 찍힌다.">
+<meta name="claude:search" content="레트로 16비트 픽셀 횡스크롤 액션 게임 '전설의 불닭 오믈렛 대작전'. 하얀 두건을 쓴 장인 셰프가 프라이팬을 들고 모험을 떠나, 농장에서 계란과 소시지를 모으고 맵 끝을 막아선 거대 암탉 보스를 프라이팬으로 물리친다. 화살표로 이동, Ctrl로 공격, Shift로 재료 던지기, Space로 점프하며 HP 바를 지키고, 장면을 깰 때마다 레시피 카드에 도장이 찍힌다.">
 <style>
 /* VOICE: 오락실 기판처럼 장난스럽고 뜨겁게
    IDEA: 어두운 방 안에서 빛나는 레트로 게임기 화면
@@ -52,7 +52,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjus
 #pad .u{left:50%;top:11%}#pad .d{left:50%;top:89%}#pad .l{left:11%;top:50%}#pad .r{left:89%;top:50%}
 #pad i.on{color:#ffd23f;opacity:1}
 #btns{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:var(--b) var(--b);gap:10px;opacity:.72}
-#btns button{width:var(--b);height:var(--b);padding:0;border:3px solid #000;border-radius:0;font:14px/1 Galmuri11,sans-serif;color:#fff;background:#8a1610;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
+#btns button{width:var(--b);height:var(--b);padding:0;border:3px solid #000;border-radius:0;font:14px/16px Galmuri11,sans-serif;white-space:pre-line;color:#fff;background:#8a1610;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
 #btns [data-a=jump]{background:#2f6fb0}#btns [data-a=throw]{background:#3f7d2f}#btns [data-a=sp]{background:#4a3a34;color:#b9a797;grid-column:span 2;width:100%;height:calc(var(--b)*.62)}#btns [data-a=ring]{background:#c8641a}
 #btns [data-a=ring].wait{background:#4a3a34;color:#b9a797}
 #btns button.on{box-shadow:inset 0 5px 0 rgba(0,0,0,.35);filter:brightness(1.35)}
@@ -74,10 +74,12 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjus
 </head>
 <body>
 <canvas id="c" width="512" height="288" tabindex="0" aria-label="게임 화면. 클릭한 뒤 키보드로 플레이하세요."></canvas>
-<p class="legend"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Ctrl</kbd> 공격 · <kbd>Shift</kbd> 음식 던지기 (<kbd>↑</kbd>/<kbd>↓</kbd>와 함께 = 위·아래로) · <kbd>Space</kbd> 점프 (공중에서 두 번 더 = 3단 점프, <kbd>↓</kbd>와 함께 = 발판 아래로) · <kbd>A</kbd> 원형 공격 · <kbd>S</kbd> 불닭각성 (SP 가득 찼을 때) · <kbd>M</kbd> 소리 끄기 · <kbd>Enter</kbd> 확인 (보조키: <kbd>Z</kbd> 공격, <kbd>C</kbd> 던지기, <kbd>X</kbd> 점프)</p>
+<p class="legend"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Ctrl</kbd> 공격 · <kbd>Shift</kbd> 재료 던지기 (<kbd>↑</kbd>/<kbd>↓</kbd>와 함께 = 위·아래로) · <kbd>Space</kbd> 점프 (공중에서 두 번 더 = 3단 점프, <kbd>↓</kbd>와 함께 = 발판 아래로) · <kbd>A</kbd> 불닭 실드 · <kbd>S</kbd> 불닭각성 (SP 가득 찼을 때) · <kbd>M</kbd> 소리 끄기 · <kbd>Enter</kbd> 확인 (보조키: <kbd>Z</kbd> 공격, <kbd>C</kbd> 던지기, <kbd>X</kbd> 점프)</p>
 <p class="turn">휴대폰을 가로로 돌리면 더 크게 볼 수 있어요</p>
 <div id="touch"><div id="pad" aria-label="조이스틱"><span class="base"></span><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i><span class="knob"></span></div>
-<div id="btns"><button type="button" data-a="sp">각성</button><button type="button" data-a="ring">원형</button><button type="button" data-a="throw">던지기</button><button type="button" data-a="atk">공격</button><button type="button" data-a="jump">점프</button></div></div>
+<div id="btns"><button type="button" data-a="sp">각성</button><button type="button" data-a="ring">불닭
+실드</button><button type="button" data-a="throw">재료
+던지기</button><button type="button" data-a="atk">공격</button><button type="button" data-a="jump">점프</button></div></div>
 <button type="button" id="snd">소리 켬</button>
 <button type="button" id="full">전체화면</button>
 <div id="how" role="dialog" aria-label="전체 화면으로 하는 방법"><b>전체 화면으로 하는 방법</b><span id="how1"></span><span>아래쪽 <b>공유</b> 버튼 → <b>홈 화면에 추가</b></span><span>홈 화면에 생긴 <b>불닭 오믈렛</b> 아이콘으로 열기</span><button type="button">알겠어요</button></div>
@@ -158,7 +160,7 @@ const IMG = {};
 // 고해상도 스프라이트: 월드 좌표 1 = 도트 2개. (x, y)는 월드 좌표, 이미지는 원래 도트 크기로 그림
 const spr = (img, x, y) => { if (img) g.drawImage(img, Math.round(x * 2) / 2, Math.round(y * 2) / 2, img.width / 2, img.height / 2); };
 const SPR = {hero: [], heroL: [], chick: [], chickL: [], item: {}, walk: {}, fly: {}};
-const loadImg = (k, src) => new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = res; i.src = src + "?v=34"; });
+const loadImg = (k, src) => new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = res; i.src = src + "?v=35"; });
 
 // ───────── 사운드 ─────────
 let ac = null;
@@ -445,6 +447,12 @@ const tag = (k, x, y, extra = "", size = 10) => { // x는 가운데, 512×288 �
   const a = ctx.measureText(lv).width, w = a + ctx.measureText(name + extra).width, x0 = Math.round(x - w / 2);
   text(lv, x0, y, "#ffd23f", "left", size); text(name + extra, x0 + Math.round(a), y, "#f4f0e8", "left", size);
 };
+const mobBar = (m, x, y) => { // 한 대라도 맞은 몬스터 위 체력 칸
+  if (m.hp === undefined) return;
+  const n = mobHP(), w = n * 4 + 1, x0 = Math.round(x - w / 2), y0 = Math.round(y);
+  g.fillStyle = "#1a1020"; g.fillRect(x0, y0, w, 4);
+  for (let i = 0; i < n; i++) { g.fillStyle = i < m.hp ? "#ff5a3a" : "#4a3a44"; g.fillRect(x0 + 1 + i * 4, y0 + 1, 3, 2); }
+};
 const drawTags = () => {
   const L = st.L, on = x => x > st.cam - 10 && x < st.cam + VW + 10, fk = L.fly || "bot";
   for (const c of st.walkers) if (c.alive && on(c.x)) tag(c.k, (c.x + 5 - st.cam) * S, (GY - walkSize(c.k)[1] - (c.atk > 0 ? 12 : 3)) * S - 10);
@@ -502,7 +510,7 @@ const STAGES = {
            enter: "거대 암탉이 길을 막아섰다! 뚫고 지나가자!", down: "꼬꼬댁…! 암탉을 뚫었다! 둥지 문으로!",
            pick: (n, dist) => n % 3 === 0 ? "proj" : n % 3 === 2 && dist < 56 ? "peck" : "leap"},
     start: "계란 2개와 소시지 1개를 모으자! (공중에서 점프 = 최대 3단 점프)", open: "재료를 다 모았다! 농장 끝 문이 열렸어!",
-    card: ["계란 2개와 소시지 1개를 모으고", "농장 끝을 막아선 거대 암탉을 뚫고", "둥지 문까지 가자! (옥수수는 HP 회복)"]
+    card: ["계란 2개와 소시지 1개를 모으고", "몬스터를 모두 잡으면 거대 암탉의 문이 열린다!", "암탉을 뚫고 둥지까지! (옥수수는 HP 회복)"]
   },
   2: {
     no: 2, name: "스팀펑크 치즈 공장", theme: "factory", bg: "bg2", w: 1600,
@@ -565,7 +573,7 @@ const STAGES = {
     flyers: [[128,1300,30,220],[128,1150,30,220],[128,1000,30,220],[128,850,30,220],[128,650,30,220],[128,500,30,220],[128,350,30,220]], fly: "drone",
     boss: {ufo: true, img: "ufo", name: "오믈렛 도둑 UFO", hp: 24, drop: "omelet",
            enter: "UFO가 오믈렛을 붙잡고 있다! 되찾아라!", down: "콰과광! UFO 격추! 오믈렛을 받아라!"},
-    start: "화살표로 자유롭게 날아 UFO를 쫓아가자! (위 방향 + 던지기 = 위로 던지기)", open: "",
+    start: "화살표로 자유롭게 날아 UFO를 쫓아가자! (위 방향 + 재료 던지기 = 위로)", open: "",
     card: ["UFO가 완성한 오믈렛을 훔쳐 갔다!", "화살표로 자유롭게 날아 우주까지 쫓아가", "오믈렛을 되찾자!"]
   }
 };
@@ -585,7 +593,7 @@ const newStage = () => {
   const sy = L.vertical ? L.H - 24 - 14 : GY - 14;
   st = {
     L, ARENA, solids, cam: 0, camY: L.vertical ? L.H - VH : 0, beamY: L.vertical ? L.H + 40 : 0, shake: 0, t: 0,
-    msg: "", msgT: 0, hintT: 0, lock: false, inSpace: false, need: {...L.need}, sp: 0, awake: 0, ring: null, ringCd: 0,
+    msg: "", msgT: 0, hintT: 0, lock: false, inSpace: false, need: {...L.need}, sp: 0, awake: 0, ring: null, ringCd: 0, kills: 0, bonus: false,
     hero: {x: L.vertical ? 124 : 24, y: sy, vx: 0, vy: 0, w: 8, h: 14, dir: 1, ground: false, atk: 0, inv: 0, hp: HERO_MAX, safeX: L.vertical ? 124 : 24, safeY: sy, anim: 0},
     items: L.items.map(([k, x, y]) => ({k, x, y, got: false})),
     walkers: (L.walkers || []).map(([k, x, a, b]) => ({k, x, a, b, dir: -1, alive: true, t: Math.random()})),
@@ -596,10 +604,33 @@ const newStage = () => {
     boss: {mode: "off", t: 0, x: 0, y: 0, vx: 0, vy: 0, dir: -1, hp: L.boss.hp, hitCd: 0, n: 0, rage: false},
     projs: [], waves: [], shots: [], parts: [], floats: [], wall: null
   };
-  if (!L.vertical && !allItems()) st.wall = {x: ARENA - 8, y: 0, w: 8, h: GY, kind: "gate"};
+  if (!L.vertical) st.wall = {x: ARENA - 8, y: 0, w: 8, h: GY, kind: "gate"};
   say(L.start);
 };
 const say = (m, t = 2.4) => { st.msg = m; st.msgT = t; };
+const mobHP = () => st.L.no + 1;
+const mobs = () => [...st.walkers, ...st.flyers].filter(m => m.alive);
+const gateMsg = () => { // 재료와 몬스터를 모두 끝내야 보스의 문이 열림
+  const n = mobs().length, w = st.wall && st.wall.kind === "gate";
+  if (bossDone() || st.lock) return;
+  if (!n && !st.bonus) { st.bonus = true; const h = st.hero, up = Math.min(40, HERO_MAX - h.hp); if (h.hp > 0 && up > 0) { h.hp += up; st.floats.push({x: h.x - 8, y: h.y - 18, t: 1.4, s: `전멸 보너스 HP +${up}`, col: "#8ee05a"}); } }
+  if (!n && allItems()) { if (w) st.wall = null; say("몬스터를 모두 잡았다! 보스에게 가는 길이 열렸다!", 3); SND.stamp(); }
+  else if (!n) say(`몬스터 전멸! 이제 ${missing()} 남았다!`, 2.6);
+};
+// 몬스터 때리기: src가 같으면(한 번의 휘두르기·실드) 한 대만 맞음
+const hitMob = (m, dmg, src, x, y, col) => {
+  if (src && m.src === src) return false;
+  if (src) m.src = src;
+  m.hp = (m.hp ?? mobHP()) - dmg; m.hurtT = .16;
+  if (m.hp > 0) { gainSP(3); sfx(300, 140, .08, "square", .06); burst(x, y, "#fff", 5); st.floats.push({x: x - 5, y: y - 10, t: .5, s: "퍽"}); return false; }
+  m.alive = false; gainSP(12); SND.pop(); burst(x, y, col, 14); st.floats.push({x: x - 5, y: y - 10, t: .8, s: "처치!"});
+  if (++st.kills % 4 === 0) { // 4마리마다 옥수수를 떨어뜨림 (구덩이 위면 가까운 땅으로)
+    let cx = x - 4, cy = GY - 14;
+    if (st.L.vertical) cy = y; else { const near = st.L.ground.map(([a, b]) => Math.max(a + 6, Math.min(b - 14, cx))).sort((a, b) => Math.abs(a - cx) - Math.abs(b - cx)); cx = near[0]; for (let i = 0; i < 8; i++) { const q = st.solids.find(o => !o.oneway && overlap({x: cx, y: cy, w: 8, h: 8}, o)); if (!q) break; cy = q.y - 12; } } // 상자 속이면 그 위로
+    st.items.push({k: "corn", x: Math.round(cx), y: Math.round(cy), got: false});
+  }
+  gateMsg(); return true;
+};
 const count = k => st.items.filter(i => i.k === k && i.got).length;
 const allItems = () => Object.entries(st.need).every(([k, n]) => count(k) >= n);
 const missing = () => Object.entries(st.need).filter(([k, n]) => count(k) < n).map(([k, n]) => `${NAME[k]} ${n - count(k)}개`).join(" · ");
@@ -620,11 +651,12 @@ const dripY = d => { const p = dripP(d) - DRIP.swell, y = 8 + p * DRIP.v; return
 const isSpace = y => st.L.vertical && y < st.L.spaceY;
 
 // 장면별 피해 배율: 1장이 가장 쉽고 뒤로 갈수록 아파짐
+const INV = 2; // 맞은 뒤 무적시간(초)
 const HURT = {1: .35, 2: .5, 3: .65, 4: .7, 5: .8};
 const hurt = (from, dmg) => {
   const h = st.hero; if (h.inv > 0 || h.hp <= 0) return;
   dmg = Math.max(1, Math.round(dmg * HURT[st.L.no]));
-  h.hp = Math.max(0, h.hp - dmg); h.inv = 1.1; h.vy = -150; h.vx = (h.x < from ? -1 : 1) * 90; st.shake = .25; SND.hit();
+  h.hp = Math.max(0, h.hp - dmg); h.inv = INV; h.kb = .15; h.vy = -150; h.vx = (h.x < from ? -1 : 1) * 90; st.shake = .25; SND.hit();
   burst(h.x + 4, h.y + 6, P.w, 10);
   st.floats.push({x: h.x, y: h.y - 4, t: .8, s: `-${dmg}`, col: "#ff6a4a"});
   if (h.hp <= 0) setTimeout(() => { if (scene === "play") go("over"); }, 700);
@@ -633,7 +665,7 @@ const hurt = (from, dmg) => {
 // 공격·던지기 (걷기와 비행 공통)
 const heroActions = dt => {
   const h = st.hero;
-  if (take("atk") && h.atk <= 0) { h.atk = .26; SND.swing(); }
+  if (take("atk") && h.atk <= 0) { h.atk = .26; h.sw = {}; SND.swing(); }
   if (take("sp")) { if (st.sp >= 100 && h.hp > 0) awaken(); else if (st.hintT <= 0) { say(`SP가 아직 부족해! (${Math.floor(st.sp)}/100)`, 1.4); st.hintT = 1.4; } }
   updateRing(dt);
   // 장거리 공격: 음식 조각을 일직선으로 던지기 (0.35초마다, 화면에 3개까지)
@@ -651,7 +683,7 @@ const flyHero = dt => {
   const h = st.hero, L = st.L, SPD = 85;
   const wx = held.left && held.right ? (lastDir === "left" ? -1 : 1) : held.right ? 1 : held.left ? -1 : 0;
   const wy = held.up && held.down ? 0 : held.down ? 1 : held.up ? -1 : 0;
-  if (h.inv > .95) { h.vx *= .9; h.vy *= .9; } // 맞고 밀려나는 중
+  if (h.kb > 0) { h.kb -= dt; h.vx *= .9; h.vy *= .9; } // 맞고 밀려나는 중
   else { h.vx = wx * SPD; h.vy = wy * SPD; if (wx) h.dir = wx; }
   take("jump");
   heroActions(dt);
@@ -668,10 +700,11 @@ const moveHero = dt => {
   if (st.L.flight) return flyHero(dt); // 장면 5만 자유 비행
   const h = st.hero, L = st.L, grav = isSpace(h.y) ? 300 : 640;
   const want = held.left && held.right ? (lastDir === "left" ? -1 : 1) : held.right ? 1 : held.left ? -1 : 0; // 둘 다 누르면 마지막에 누른 쪽
-  const ctrl = h.inv > .95 ? 0 : want; // 맞은 직후 0.15초만 조작 잠금
+  if (h.kb > 0) h.kb -= dt;
+  const ctrl = h.kb > 0 ? 0 : want; // 맞은 직후 0.15초만 조작 잠금
   if (ctrl) { // 재깍재깍: 누르는 즉시 최고 속도, 공중에서도 바로 방향 전환
     h.vx = h.ground || h.vx * ctrl <= 0 ? ctrl * 74 : h.vx + ctrl * 1200 * dt; h.dir = ctrl;
-  } else h.vx = h.inv > .95 ? h.vx * .9 : 0; // 떼면 땅이든 공중이든 바로 멈춤 (맞고 밀려날 때만 예외)
+  } else h.vx = h.kb > 0 ? h.vx * .9 : 0; // 떼면 땅이든 공중이든 바로 멈춤 (맞고 밀려날 때만 예외)
   h.vx = Math.max(-74, Math.min(74, h.vx));
   if (take("jump")) {
     if (h.ground && h.plank && held.down) { // ↓+점프: 발판 아래로 내려가기
@@ -727,6 +760,7 @@ const defeatBoss = (B, D, cx, cy) => {
 };
 const damageBoss = (B, D, dmg, x, y, word, cx, cy) => {
   if (B.mode === "awaken") return; // 각성 연출 중에는 무적
+  if (B.mode === "chase" && mobs().length) { st.floats.push({x: x - 14, y: y - 8, t: .7, s: "드론 먼저!", col: "#8ef0ff"}); return; }
   B.hp = Math.max(0, B.hp - dmg); SND.pop(); burst(x, y, P.w, 8);
   st.floats.push({x: x - 6, y: y - 10, t: .7, s: word, col: "#ffd23f"});
   if (!B.rage && B.hp <= D.hp / 2) { B.rage = true; if (!D.fly) say(`${D.name}가 분노했다! 공격이 빨라진다!`, 2.4); st.shake = .4; SND.boom(); }
@@ -737,12 +771,12 @@ const hitBoss = (B, D, swing, cx, cy) => {
   const dmg = B.mode === "stun" ? 2 : 1; B.hitCd = .3; gainSP(10);
   damageBoss(B, D, dmg, swing.x + 6, swing.y + 4, dmg > 1 ? "크리티컬!" : "퍽!", cx, cy);
 };
-// SP: 몹 처치 +12, 보스 근접·밟기 +10, 던지기 명중 +4 → 100이면 S로 불닭각성
+// SP: 몹 처치 +12, 보스 근접 +10, 던지기 명중 +4 → 100이면 S로 불닭각성
 const gainSP = n => {
   const before = st.sp; st.sp = Math.min(100, st.sp + n);
   if (before < 100 && st.sp >= 100) { say(OK("SP 가득! S 키로 불닭각성!", "SP 가득! 각성 버튼을 눌러!"), 2.4); sfx(600, 1200, .25); }
 };
-// 원형 공격 (A): 몸에서 퍼지는 불꽃 고리. 던지기와 같은 데미지, 0.9초마다
+// 불닭 실드 (A): 몸에서 퍼지는 불꽃 고리. 재료 던지기와 같은 데미지, 5초마다
 const RING = {r: 36, t: .3, cd: 5}; // cd: 쿨타임(초)
 const ringR = () => 8 + (RING.r - 8) * Math.min(1, st.ring.t / RING.t);
 const updateRing = dt => {
@@ -753,8 +787,8 @@ const updateRing = dt => {
   st.ring.t += dt;
   const cx = h.x + h.w / 2, cy = h.y + h.h / 2, rr = ringR();
   const inRing = b => Math.hypot(Math.max(b.x, Math.min(b.x + b.w, cx)) - cx, Math.max(b.y, Math.min(b.y + b.h, cy)) - cy) <= rr;
-  for (const c of st.walkers) if (c.alive) { const [bw, bh] = walkSize(c.k); if (inRing({x: c.x + 5 - bw / 2, y: GY - bh, w: bw, h: bh})) { c.alive = false; gainSP(12); SND.pop(); burst(c.x + 5, GY - 4, "#ffb03a", 12); } }
-  for (const f of st.flyers) if (f.alive && inRing({x: f.x - 4, y: f.y - 6, w: 8, h: 11})) { f.alive = false; gainSP(12); SND.pop(); burst(f.x, f.y, "#ffb03a", 12); }
+  for (const c of st.walkers) if (c.alive) { const [bw, bh] = walkSize(c.k); if (inRing({x: c.x + 5 - bw / 2, y: GY - bh, w: bw, h: bh})) hitMob(c, 1, st.ring, c.x + 5, GY - 6, "#ffb03a"); }
+  for (const f of st.flyers) if (f.alive && inRing({x: f.x - 4, y: f.y - 6, w: 8, h: 11})) hitMob(f, 1, st.ring, f.x, f.y, "#ffb03a");
   const bb = bossBox();
   if (!st.ring.boss && B.hitCd <= 0 && !["off", "enter", "down", "gone"].includes(B.mode) && inRing(bb)) {
     st.ring.boss = true; B.hitCd = .3; gainSP(4);
@@ -780,8 +814,8 @@ const awaken = () => {
   say("불닭각성!!", 1.6);
   const box = {x: h.x - 60, y: h.y - 60, w: h.w + 120, h: h.h + 120};
   for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; st.parts.push({x: h.x + 4, y: h.y + 7, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 40, life: .55, col: ["#ff3b1a", "#ff7a1a", "#ffd23f"][i % 3]}); }
-  for (const c of st.walkers) if (c.alive) { const [bw, bh] = walkSize(c.k); if (overlap(box, {x: c.x + 5 - bw / 2, y: GY - bh, w: bw, h: bh})) { c.alive = false; burst(c.x + 5, GY - 4, "#ff7a1a", 14); } }
-  for (const f of st.flyers) if (f.alive && overlap(box, {x: f.x - 4, y: f.y - 6, w: 8, h: 11})) { f.alive = false; burst(f.x, f.y, "#ff7a1a", 14); }
+  for (const c of st.walkers) if (c.alive) { const [bw, bh] = walkSize(c.k); if (overlap(box, {x: c.x + 5 - bw / 2, y: GY - bh, w: bw, h: bh})) hitMob(c, 3, null, c.x + 5, GY - 6, "#ff7a1a"); }
+  for (const f of st.flyers) if (f.alive && overlap(box, {x: f.x - 4, y: f.y - 6, w: 8, h: 11})) hitMob(f, 3, null, f.x, f.y, "#ff7a1a");
   for (const e of st.projs) if (overlap(box, {x: e.x, y: e.y, w: 8, h: 8})) e.dead = true; // 날아오던 공격도 태워 버림
   if (!["off", "enter", "down", "gone"].includes(B.mode)) {
     const bb = bossBox();
@@ -1034,12 +1068,8 @@ const updateBoss = (dt, swing) => {
   B.x = Math.max(left, Math.min(right, B.x));
   hitBoss(B, D, swing, B.x + bw / 2, B.y + bh / 2);
   // 몸통 박치기 (빈틈·기절 중엔 안전)
-  // 높은 곳에서 보스 머리를 밟으면 데미지 (빈틈·기절 중엔 2) + 튀어 오름
   const bb = bossBox();
-  if (B.mode !== "down" && h.vy > 0 && overlap(h, bb) && h.y + h.h - bb.y < 10) {
-    h.vy = -250; h.jumps = 1; h.y = bb.y - h.h;
-    if (B.hitCd <= 0) { B.hitCd = .3; gainSP(10); damageBoss(B, D, B.mode === "stun" ? 2 : 1, h.x + 4, bb.y, "밟기!", B.x + bw / 2, B.y + bh / 2); }
-  } else if (B.mode !== "stun" && B.mode !== "down" && overlap(h, bb)) hurt(B.x + bw / 2, DMG.boss);
+  if (B.mode !== "stun" && B.mode !== "down" && overlap(h, bb)) hurt(B.x + bw / 2, DMG.boss);
 };
 
 // 장면 5 보스: 우주 결전장 위를 나는 UFO
@@ -1058,7 +1088,8 @@ const updateUFO = (dt, swing) => {
     B.y += (st.camY - 34 + Math.sin(st.t * 3) * 3 - B.y) * Math.min(1, dt * 3);
     B.bt -= dt;
     if (B.bt <= 0 && h.y > B.y + bh) { B.bt = B.rage ? 1.8 : 2.6; aimBomb(); } // 주인공 쪽으로 조준
-    if (h.y < 150) { st.lock = true; B.mode = "idle"; B.t = 1; say(D.enter, 3); st.shake = .4; SND.boom(); } // 우주 꼭대기: 결전
+    if (h.y < 150 && mobs().length) { if (st.hintT <= 0) { say(`드론 ${mobs().length}대가 아래에 남아 있어! ▼`, 2.5); st.hintT = 3; } }
+    else if (h.y < 150) { st.lock = true; B.mode = "idle"; B.t = 1; say(D.enter, 3); st.shake = .4; SND.boom(); } // 우주 꼭대기: 결전
   } else if (B.mode === "enter") {
     B.y += 40 * dt; if (B.y >= hoverY) { B.mode = "idle"; B.t = 1; }
   } else if (B.mode === "idle") {
@@ -1174,7 +1205,7 @@ const updateStage = dt => {
     it.got = true; SND.get(); burst(it.x + 4, it.y + 4, P.y, 10);
     if (it.k === "corn") { const before = h.hp; h.hp = Math.min(HERO_MAX, h.hp + 30); st.floats.push({x: it.x, y: it.y, t: 1, s: `HP +${h.hp - before}`, col: "#8ee05a"}); }
     else st.floats.push({x: it.x, y: it.y, t: 1, s: NAME[it.k] + "!"});
-    if (it.k !== "corn" && allItems() && L.open && !bossDone()) { say(L.open); if (st.wall && st.wall.kind === "gate") st.wall = null; }
+    if (it.k !== "corn" && allItems() && L.open && !bossDone() && !st.lock) { if (mobs().length) say(`재료를 다 모았다! 남은 몬스터 ${mobs().length}마리를 잡자!`); else gateMsg(); }
   }
 
   const swing = h.atk > .05 ? {x: h.dir > 0 ? h.x + 8 : h.x - 12, y: h.y + 2, w: 12, h: 10} : null;
@@ -1185,11 +1216,6 @@ const updateStage = dt => {
     if (sh.x < st.cam - 20 || sh.x > st.cam + VW + 20 || sh.y > (L.vertical ? st.camY + VH + 20 : VH + 20) || sh.y < st.camY - 30) sh.dead = true;
   }
   const shotHit = box => { const sh = st.shots.find(o => !o.dead && overlap({x: o.x - 1, y: o.y - 1, w: 8, h: 8}, box)); if (sh) sh.dead = true; return !!sh; };
-  // 밟기: 떨어지면서 몬스터 머리를 찍으면 처치하고 튀어 오름 (공중 점프도 다시 채워짐)
-  const stomp = box => {
-    if (h.hp <= 0 || h.vy <= 0 || !overlap(h, box) || h.y + h.h - box.y > 7) return false;
-    h.vy = -210; h.jumps = 1; h.inv = Math.max(h.inv, .15); return true;
-  };
   // 걷는 잡몹
   for (const c of st.walkers) {
     if (!c.alive) continue;
@@ -1208,7 +1234,8 @@ const updateStage = dt => {
     } else c.x += c.dir * (c.k === "chick" ? 18 : 30) * dt;
     if (c.x < c.a) c.dir = 1; if (c.x > c.b) c.dir = -1;
     const box = {x: c.x + 5 - bw / 2, y: GY - bh, w: bw, h: bh};
-    if ((swing && overlap(swing, box)) || stomp(box) || shotHit(box)) { gainSP(12); c.alive = false; SND.pop(); burst(c.x + 5, GY - 4, c.k === "chick" ? P.y : "#ff9a3a", 12); st.floats.push({x: c.x, y: GY - 10, t: .8, s: "퍽!"}); continue; }
+    if (c.hurtT > 0) c.hurtT -= dt;
+    if ((swing && overlap(swing, box) && hitMob(c, 1, h.sw, c.x + 5, GY - 6, c.k === "chick" ? P.y : "#ff9a3a")) || (shotHit(box) && hitMob(c, 1, null, c.x + 5, GY - 6, c.k === "chick" ? P.y : "#ff9a3a"))) continue;
     if (overlap(h, box)) hurt(c.x + 5, DMG.walker);
   }
   // 떠다니는 잡몹
@@ -1228,7 +1255,8 @@ const updateStage = dt => {
       if (f.x < f.a) f.dir = 1; if (f.x > f.b) f.dir = -1;
     }
     const box = {x: f.x - 4, y: f.y - 6, w: 8, h: 11};
-    if ((swing && overlap(swing, box)) || stomp(box) || shotHit(box)) { gainSP(12); f.alive = false; SND.pop(); burst(f.x, f.y, "#e8e4f0", 14); st.floats.push({x: f.x, y: f.y - 8, t: .8, s: "퍽!"}); continue; }
+    if (f.hurtT > 0) f.hurtT -= dt;
+    if ((swing && overlap(swing, box) && hitMob(f, 1, h.sw, f.x, f.y, "#e8e4f0")) || (shotHit(box) && hitMob(f, 1, null, f.x, f.y, "#e8e4f0"))) continue;
     if (overlap(h, box)) hurt(f.x, DMG.flyer);
   }
   // 박쥐 떼: 1.1초마다 가까운 한 마리가 요리사 자리로 내리꽂음
@@ -1321,7 +1349,7 @@ const updateStage = dt => {
   }
   // 닫힌 문 앞: 무엇이 부족한지 알려 줌
   if (st.wall && st.wall.kind === "gate" && h.x > ARENA - 30 && st.hintT <= 0) {
-    say(`${missing()}가 아직 뒤에 남아 있어! ◀`, 2.5); st.hintT = 2.5;
+    const n = mobs().length; say(`${[missing(), n ? `몬스터 ${n}마리` : ""].filter(Boolean).join(" · ")} 아직 남아 있어! ◀`, 2.5); st.hintT = 2.5;
   }
   st.hintT -= dt;
 
@@ -1663,7 +1691,8 @@ const drawStage = () => {
     const im = SPR.item[it.k]; spr(im, it.x + 4 - im.width / 4 - st.cam, it.y + 8 - im.height / 2 + bob);
     if (Math.floor(st.t * 3 + it.x) % 3 === 0) { g.fillStyle = "#fff"; g.fillRect(Math.round(it.x - st.cam) + 7, it.y + bob - 1, 1, 1); }
   }
-  for (const c of st.walkers) if (c.alive) {
+  for (const c of st.walkers) if (c.alive && !(c.hurtT > .06)) {
+    mobBar(c, c.x + 5 - st.cam, GY + 3);
     const fr = SPR.walk[c.k], cut = c.atk > 0 && c.atk < .28;
     const im = cut ? (c.dir > 0 ? fr.hitR : fr.hit) : (c.dir > 0 ? fr.R : fr)[c.atk > 0 ? 0 : Math.floor(c.t * 6) % fr.length];
     if (c.atk > 0 && !cut) { const ex = Math.round(c.x + 4 - st.cam), ey = GY - Math.round(im.height / 2) - 9; g.fillStyle = "#1a1020"; g.fillRect(ex - 1, ey - 1, 4, 8); g.fillStyle = "#ffd23f"; g.fillRect(ex, ey, 2, 3); g.fillRect(ex, ey + 4, 2, 2); } // 공격 예고
@@ -1674,7 +1703,7 @@ const drawStage = () => {
   drawInferno();
   drawGeysers();
   const fl = SPR.fly[L.fly || "bot"];
-  for (const f of st.flyers) if (f.alive) { const im = f.dir > 0 ? fl.R : fl; spr(im, f.x - im.width / 4 - st.cam, f.y - im.height / 4); if (f.las) drawRay(botEye(f), f.las.ray, f.las.fire); }
+  for (const f of st.flyers) if (f.alive && !(f.hurtT > .06)) { mobBar(f, f.x - st.cam, f.y + 9); const im = f.dir > 0 ? fl.R : fl; spr(im, f.x - im.width / 4 - st.cam, f.y - im.height / 4); if (f.las) drawRay(botEye(f), f.las.ray, f.las.fire); }
   drawBoss();
   if (h.hp > 0 && !(h.inv > 0 && Math.floor(h.inv * 16) % 2)) {
     const f = !h.ground ? "jump" : Math.abs(h.vx) > 8 ? (Math.floor(h.anim / 6) % 2 ? "run1" : "run2") : "stand";
@@ -1734,8 +1763,9 @@ const drawStage = () => {
 const drawStageText = () => {
   text(`${st.hero.hp}`, 142, 6, "#fff");
   text(st.sp >= 100 ? OK("SP MAX (S)", "SP MAX") : "SP", 142, 26, st.sp >= 100 ? "#ffd23f" : "#ff9a3a");
-  if (!touch) text(st.ringCd > 0 ? `원형(A) ${Math.ceil(st.ringCd)}초` : "원형(A) 준비!", 26, 44, st.ringCd > 0 ? "#f4f0e8" : "#ffd23f"); // 모바일은 버튼에 표시
+  if (!touch) text(st.ringCd > 0 ? `불닭 실드(A) ${Math.ceil(st.ringCd)}초` : "불닭 실드(A) 준비!", 26, 44, st.ringCd > 0 ? "#f4f0e8" : "#ffd23f"); // 모바일은 버튼에 표시
   Object.entries(st.need).forEach(([k, n], i) => text(`${count(k)}/${n}`, 424 + i * 56, 8, count(k) >= n ? "#8ee05a" : "#fff"));
+  if (!st.lock && !bossDone()) { const n = mobs().length; text(n ? `남은 몬스터 ${n}` : "몬스터 전멸!", 500, 28, n ? "#ff9a3a" : "#8ee05a", "right"); }
   if (st.L.vertical && !st.lock) text(`고도 ${(Math.max(0, st.L.H - 38 - st.hero.y) * .07).toFixed(1)}km`, 476, 236, "#8ef0ff", "right");
   if (!["off", "gone", "down"].includes(st.boss.mode)) { const k = st.boss.fly ? "awakened" : st.L.boss.img; tag(k, 256, 18, "", 12); }
   if (!st.cut) drawTags();
@@ -1815,7 +1845,7 @@ const frame = dt => {
   sceneT += dt;
   root.classList.toggle("playing", scene === "play");
   spBtn.classList.toggle("full", scene === "play" && st.sp >= 100);
-  const wait = scene === "play" && st.ringCd > 0 ? Math.ceil(st.ringCd) : 0, label = wait ? wait + "초" : "원형";
+  const wait = scene === "play" && st.ringCd > 0 ? Math.ceil(st.ringCd) : 0, label = wait ? wait + "초" : "불닭\n실드";
   if (ringBtn.textContent !== label) { ringBtn.textContent = label; ringBtn.classList.toggle("wait", !!wait); }
   g.setTransform(S, 0, 0, S, 0, 0);
   g.fillStyle = "#000"; g.fillRect(0, 0, VW, VH);
