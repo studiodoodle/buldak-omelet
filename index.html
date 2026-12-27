@@ -43,9 +43,14 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjus
 #touch{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);pointer-events:none;--b:clamp(50px,calc(var(--vh,100vh)*.18),76px);--p:clamp(118px,calc(var(--vh,100vh)*.42),168px)}
 #touch>*{pointer-events:auto;touch-action:none}
 #pad{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:var(--p);height:var(--p);opacity:.62}
-#pad i{position:absolute;width:34%;height:34%;background:#f3e2bf;border:3px solid #000;color:#3a2412;font:normal 18px/1 Galmuri11,sans-serif;display:grid;place-items:center;pointer-events:none}
-#pad .u{left:33%;top:0}#pad .d{left:33%;bottom:0}#pad .l{left:0;top:33%}#pad .r{right:0;top:33%}
-#pad i.on{background:#ffd23f}
+#pad::before{content:"";position:absolute;inset:-34px -40px -40px -40px} /* 손가락이 조금 벗어나도 잡히게 넓은 터치 영역 */
+#pad .base,#pad .knob{position:absolute;pointer-events:none;background-size:100% 100%;image-rendering:pixelated}
+#pad .base{inset:0}
+#pad .knob{left:27%;top:27%;width:46%;height:46%;transform:translate(var(--jx,0px),var(--jy,0px))}
+#pad.on{opacity:.9}
+#pad i{position:absolute;color:#f3e2bf;opacity:.55;font:normal 12px/1 Galmuri11,sans-serif;pointer-events:none;transform:translate(-50%,-50%)}
+#pad .u{left:50%;top:11%}#pad .d{left:50%;top:89%}#pad .l{left:11%;top:50%}#pad .r{left:89%;top:50%}
+#pad i.on{color:#ffd23f;opacity:1}
 #btns{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:var(--b) var(--b);gap:10px;opacity:.72}
 #btns button{width:var(--b);height:var(--b);padding:0;border:3px solid #000;border-radius:0;font:14px/1 Galmuri11,sans-serif;color:#fff;background:#8a1610;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
 #btns [data-a=jump]{background:#2f6fb0}#btns [data-a=throw]{background:#3f7d2f}#btns [data-a=sp]{background:#4a3a34;color:#b9a797;grid-column:span 2;width:100%;height:calc(var(--b)*.62)}#btns [data-a=ring]{background:#c8641a}
@@ -70,7 +75,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjus
 <canvas id="c" width="512" height="288" tabindex="0" aria-label="게임 화면. 클릭한 뒤 키보드로 플레이하세요."></canvas>
 <p class="legend"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Ctrl</kbd> 공격 · <kbd>Shift</kbd> 음식 던지기 (<kbd>↑</kbd>/<kbd>↓</kbd>와 함께 = 위·아래로) · <kbd>Space</kbd> 점프 (공중에서 두 번 더 = 3단 점프, <kbd>↓</kbd>와 함께 = 발판 아래로) · <kbd>A</kbd> 원형 공격 · <kbd>S</kbd> 불닭각성 (SP 가득 찼을 때) · <kbd>M</kbd> 소리 끄기 · <kbd>Enter</kbd> 확인 (보조키: <kbd>Z</kbd> 공격, <kbd>C</kbd> 던지기, <kbd>X</kbd> 점프)</p>
 <p class="turn">휴대폰을 가로로 돌리면 더 크게 볼 수 있어요</p>
-<div id="touch"><div id="pad" aria-label="방향 버튼"><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i></div>
+<div id="touch"><div id="pad" aria-label="조이스틱"><span class="base"></span><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i><span class="knob"></span></div>
 <div id="btns"><button type="button" data-a="sp">각성</button><button type="button" data-a="ring">원형</button><button type="button" data-a="throw">던지기</button><button type="button" data-a="atk">공격</button><button type="button" data-a="jump">점프</button></div></div>
 <button type="button" id="snd">소리 켬</button>
 <button type="button" id="full">전체화면</button>
@@ -346,18 +351,31 @@ const padSet = on => { for (const a in PADS) {
   if (is && !down[id]) press(a, id); else if (!is && down[id]) lift(id);
   pad.querySelector(PADS[a]).classList.toggle("on", is);
 } };
-const padMove = e => { // 8방향: 손가락을 떼지 않고 밀어서 방향 전환
-  const b = pad.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5, on = [];
-  if (Math.hypot(x, y) > .1) {
+const disc = (n, ring, fill, shine) => { // 도트로 찍은 동그라미
+  const d = document.createElement("canvas"); d.width = d.height = n; const x = d.getContext("2d"), c = (n - 1) / 2;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const q = Math.hypot(i - c, j - c); if (q > n / 2) continue;
+    x.fillStyle = q > n / 2 - 1.2 ? "#000" : q > n / 2 - 2.6 ? ring : shine && Math.hypot(i - c * .7, j - c * .6) < n * .16 ? shine : fill; x.fillRect(i, j, 1, 1);
+  }
+  return `url(${d.toDataURL()})`;
+};
+pad.querySelector(".base").style.backgroundImage = disc(40, "#8a5a2b", "#2a1812");
+const knob = pad.querySelector(".knob"); knob.style.backgroundImage = disc(20, "#8a1610", "#d7261e", "#ff8a6a");
+const padMove = e => { // 조이스틱: 민 쪽으로 이동, 8방향. 손잡이는 테두리 안에서만 움직임
+  const b = pad.getBoundingClientRect(), R = b.width * .34, x = (e.clientX - b.left - b.width / 2) / R, y = (e.clientY - b.top - b.height / 2) / R, q = Math.hypot(x, y), k = q > 1 ? 1 / q : 1, on = [];
+  pad.style.setProperty("--jx", Math.round(x * k * R) + "px"); pad.style.setProperty("--jy", Math.round(y * k * R) + "px");
+  if (q > .28) {
     const ax = Math.abs(x), ay = Math.abs(y);
-    if (ax > ay * .45) on.push(x < 0 ? "left" : "right");
-    if (ay > ax * .6) on.push(y < 0 ? "up" : "down");
+    if (ax > ay * .5) on.push(x < 0 ? "left" : "right");
+    if (ay > ax * .7) on.push(y < 0 ? "up" : "down");
   }
   padSet(on);
 };
-pad.addEventListener("pointerdown", e => { e.preventDefault(); padId = e.pointerId; try { pad.setPointerCapture(padId); } catch (_) {} padMove(e); });
+const padEnd = () => { padId = null; pad.classList.remove("on"); pad.style.setProperty("--jx", "0px"); pad.style.setProperty("--jy", "0px"); padSet([]); }; // 손을 떼면 가운데로 돌아오고 바로 멈춤
+pad.addEventListener("pointerdown", e => { e.preventDefault(); if (padId !== null && padId !== e.pointerId) return; padId = e.pointerId; pad.classList.add("on"); try { pad.setPointerCapture(padId); } catch (_) {} padMove(e); });
 pad.addEventListener("pointermove", e => { if (e.pointerId === padId) padMove(e); });
-for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(t, e => { if (e.pointerId === padId) { padId = null; padSet([]); } });
+for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(t, e => { if (e.pointerId === padId) padEnd(); });
+addEventListener("blur", padEnd); document.addEventListener("visibilitychange", () => { if (document.hidden) padEnd(); });
 const spBtn = document.querySelector("#btns [data-a=sp]");
 for (const b of document.querySelectorAll("#btns button")) {
   const id = "btn-" + b.dataset.a;
